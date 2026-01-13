@@ -1,0 +1,61 @@
+const compassTypes = [
+  "정북 (N)", "북북동 (NNE)", "북동 (NE)", "동북동 (ENE)",
+  "정동 (E)", "동남동 (ESE)", "남동 (SE)", "남남동 (SSE)",
+  "정남 (S)", "남남서 (SSW)", "남서 (SW)", "서남서 (WSW)",
+  "정서 (W)", "서북서 (WNW)", "북서 (NW)", "북북서 (NNW)"
+];
+
+// 각도에 따라 16등분 중 어디에 속하는지 계산
+// (index가 0이면 정북, 15면 북북서)
+const index = Math.round(degree / 22.5) % 16;
+const myType = compassTypes[index];
+// 사용자의 답변 데이터 (예시: 1번은 N, 5번은 E 선택...)
+const userAnswers = {
+  q1: 'N', q2: 'S', q3: 'N', q4: 'N', // N-S 결정 문항
+  q5: 'E', q6: 'W', q7: 'E', q8: 'E', // E-W 결정 문항
+  // ... 나머지 질문들
+};
+
+function calculateBBTI(answers) {
+  let x = 0; // East(+) <-> West(-)
+  let y = 0; // North(+) <-> South(-)
+
+  // 1. 점수 합산 로직 (가중치 적용 가능)
+  if (answers.q1 === 'N') y += 2; else y -= 2; // 중요 질문 가중치
+  if (answers.q5 === 'E') x += 2; else x -= 2;
+  // ... 모든 질문에 대해 반복 (반복문 처리 권장)
+
+  // 2. 각도(Radian) 계산: Math.atan2(y, x) 사용
+  // 이 함수는 좌표를 넣어주면 -PI에서 PI 사이의 각도를 반환합니다.
+  let angle = Math.atan2(y, x) * (180 / Math.PI);
+  
+  // 3. 각도를 0~360도로 변환 (북쪽 0도 기준)
+  let degree = (90 - angle + 360) % 360;
+
+  return getDirection(degree);
+}
+
+function getDirection(degree) {
+  const directions = [
+    { code: "N",   name: "정북 (냉철한 기록관)" },
+    { code: "NNE", name: "북북동 (전략적 함장)" },
+    { code: "NE",  name: "북동 (실천적 개척자)" },
+    { code: "ENE", name: "동북동 (능숙한 조타수)" },
+    { code: "E",   name: "정동 (현실의 정착민)" },
+    { code: "ESE", name: "동남동 (따뜻한 안내자)" },
+    { code: "SE",  name: "남동 (다정한 여행가)" },
+    { code: "SSE", name: "남남동 (공감의 통역사)" },
+    { code: "S",   name: "정남 (감성의 낭만파)" },
+    { code: "SSW", name: "남남서 (고독한 몽상가)" },
+    { code: "SW",  name: "남서 (자유로운 영혼)" },
+    { code: "WSW", name: "서남서 (이상주의적 선원)" },
+    { code: "W",   name: "정서 (심연의 철학자)" },
+    { code: "WNW", name: "서북서 (비판적 관찰자)" },
+    { code: "NW",  name: "북서 (지적인 설계자)" },
+    { code: "NNW", name: "북북서 (엄격한 분석가)" }
+  ];
+
+  // 360도를 16등분(22.5도)하여 인덱스 계산
+  const index = Math.round(degree / 22.5) % 16;
+  return directions[index];
+}
